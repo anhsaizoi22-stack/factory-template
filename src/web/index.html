@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chia tiền</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Chia tiền</h1>
+      <form id="form" novalidate>
+        <label for="total">Tổng tiền (đồng)</label>
+        <input id="total" inputmode="numeric" value="100000" />
+        <label for="people">Số người</label>
+        <input id="people" inputmode="numeric" value="3" />
+        <label for="tip">Tiền boa (%)</label>
+        <input id="tip" inputmode="numeric" value="0" />
+        <button type="submit">Chia</button>
+      </form>
+      <p id="message" role="status"></p>
+      <ol id="shares" aria-label="Phần của từng người"></ol>
+    </main>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

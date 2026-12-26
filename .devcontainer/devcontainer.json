@@ -1,0 +1,7 @@
+{
+  "name": "Xưởng phần mềm",
+  "dockerComposeFile": "compose.yml",
+  "service": "workspace",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "pwuser"
+}

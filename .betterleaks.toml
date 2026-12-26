@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Thư mục sinh ra khi build, không nằm trong git"
+paths = ['''(^|/)(node_modules|dist|evidence|test-results|playwright-report|\.tools|\.git)/''']

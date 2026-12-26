@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Cài ba máy quét vào .tools/, phiên bản ghim tại đây. Go kiểm tra mã băm khi tải.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+BETTERLEAKS=v1.10.1
+OSV_SCANNER=v2.8.0
+SEMGREP=1.190.0
+export GOBIN="$PWD/.tools/bin"
+mkdir -p "$GOBIN"
+go install "github.com/betterleaks/betterleaks@$BETTERLEAKS" &
+a=$!
+go install "github.com/google/osv-scanner/v2/cmd/osv-scanner@$OSV_SCANNER" &
+b=$!
+python3 -m venv .tools/semgrep
+.tools/semgrep/bin/pip install --quiet --disable-pip-version-check "semgrep==$SEMGREP"
+ln -sf ../semgrep/bin/semgrep .tools/bin/semgrep
+ln -sf ../semgrep/bin/pysemgrep .tools/bin/pysemgrep
+wait "$a"; wait "$b"
+ls .tools/bin

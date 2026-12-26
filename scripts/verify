@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Dùng: scripts/verify          chạy hết, đây là kết quả chính thức
+#       scripts/verify lint ui  chạy vài mục khi đang sửa
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$PWD/.tools/bin:$PATH"
+[[ -d node_modules ]] || npm ci
+exec node scripts/verify.mjs "$@"

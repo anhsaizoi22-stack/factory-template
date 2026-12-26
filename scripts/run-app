@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Build và mở app. Mỗi worktree nên dùng một PORT riêng: PORT=3001 scripts/run-app
+set -euo pipefail
+cd "$(dirname "$0")/.."
+[[ -d node_modules ]] || npm ci
+node scripts/build.mjs
+exec node dist/main.js

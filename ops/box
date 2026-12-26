@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Hộp cách ly cho agent. Chạy trên máy thật (WSL2), từ bản clone của bạn.
+#   ops/box up                 dựng hộp
+#   ops/box check              thử xem hộp có rò mạng không
+#   ops/box shell              vào hộp; đặt GH_TOKEN trước để agent dùng được GitHub
+#   ops/box down               tắt hộp, giữ lại code và đăng nhập
+set -euo pipefail
+cd "$(dirname "$0")/../.devcontainer"
+in_box() { docker compose exec -T workspace "$@"; }
+
+case "${1:-}" in
+  up) docker compose up -d --build ;;
+  down) docker compose down ;;
+  shell) docker compose exec -e GH_TOKEN="${GH_TOKEN:-}" workspace bash ;;
+  check)
+    fail=0
+    expect() { # tên, mã mong đợi (0 = phải chạy được, 1 = phải bị chặn), lệnh
+      local name=$1 want=$2 got=0; shift 2
+      in_box timeout 15 "$@" >/dev/null 2>&1 || got=1
+      if [[ $got == "$want" ]]; then echo "ĐÚNG  $name"; else echo "SAI   $name"; fail=1; fi
+    }
+    expect "tới GitHub qua cửa ra được" 0 curl -fsS -o /dev/null https://github.com
+    expect "tới tên miền lạ bị chặn" 1 curl -fsS -o /dev/null https://example.com
+    expect "HTTP thường bị chặn" 1 curl -fsS -o /dev/null http://example.com
+    expect "bỏ qua proxy, đi thẳng bị chặn" 1 curl -fsS -o /dev/null --noproxy '*' https://github.com
+    expect "đi thẳng tới địa chỉ IP bị chặn" 1 bash -c 'exec 3<>/dev/tcp/1.1.1.1/443'
+    expect "không phải root" 1 bash -c '[[ $(id -u) == 0 ]]'
+    expect "không thấy ổ Windows" 1 test -e /mnt/c
+    expect "không thấy ổ cắm Docker" 1 test -e /var/run/docker.sock
+    expect "ghi được vào /workspace" 0 bash -c 'touch /workspace/.probe && rm /workspace/.probe'
+    exit "$fail" ;;
+  *) sed -n '2,6p' "$0" | cut -c3-; exit 2 ;;
+esac

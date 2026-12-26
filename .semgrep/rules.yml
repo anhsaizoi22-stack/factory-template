@@ -1,0 +1,34 @@
+rules:
+  - id: no-dynamic-code
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Không chạy chuỗi như mã. Hãy viết hàm bình thường hoặc dùng JSON.parse cho dữ liệu.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+  - id: no-raw-html
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Không ghi HTML thô, dễ bị chèn mã. Hãy dùng textContent hoặc createElement.
+    pattern-either:
+      - pattern: $X.innerHTML = $Y
+      - pattern: $X.outerHTML = $Y
+      - pattern: $X.insertAdjacentHTML(...)
+      - pattern: document.write(...)
+  - id: no-shell-string
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Không ghép lệnh shell thành chuỗi. Hãy dùng execFile với mảng tham số.
+    pattern-either:
+      - pattern: exec($CMD, ...)
+      - pattern: execSync($CMD, ...)
+      - pattern: $CP.exec($CMD, ...)
+      - pattern: $CP.execSync($CMD, ...)
+      - pattern: "spawn($CMD, $ARGS, {..., shell: true, ...})"
+    paths:
+      include: ["src/**"]
+  - id: no-disabled-tls
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Không tắt kiểm tra chứng chỉ TLS.
+    pattern: "({..., rejectUnauthorized: false, ...})"

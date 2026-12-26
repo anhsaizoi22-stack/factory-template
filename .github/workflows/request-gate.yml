@@ -1,0 +1,19 @@
+name: request-gate
+# Chạy bằng bản trên main nhờ pull_request_target, và KHÔNG tải mã của PR về.
+# Nhiệm vụ duy nhất: báo cho repo cổng biết số PR cần chấm.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+permissions: {}
+jobs:
+  request:
+    if: ${{ !github.event.pull_request.draft && vars.GATE_REPO != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    environment: gate
+    steps:
+      - run: gh workflow run gate.yml --repo "$GATE_REPO" --field "pr=$PR"
+        env:
+          GH_TOKEN: ${{ secrets.GATE_DISPATCH_TOKEN }}
+          GATE_REPO: ${{ vars.GATE_REPO }}
+          PR: ${{ github.event.pull_request.number }}

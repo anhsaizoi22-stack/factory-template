@@ -1,0 +1,50 @@
+services:
+  workspace:
+    build: .
+    command: sleep infinity
+    init: true
+    networks: [inside]
+    depends_on: [egress]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 1024
+    mem_limit: 6g
+    shm_size: 1g
+    environment:
+      HTTPS_PROXY: http://egress:3128
+      HTTP_PROXY: http://egress:3128
+      https_proxy: http://egress:3128
+      NO_PROXY: localhost,127.0.0.1
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+      SEMGREP_ENABLE_VERSION_CHECK: "0"
+      SEMGREP_SEND_METRICS: "off"
+    volumes:
+      # Code nằm trong volume riêng, agent tự clone vào đó. Không gắn thư mục nào của máy thật,
+      # nên agent không chạm được ổ Windows, khóa SSH hay chính cấu hình của hộp này.
+      - workspace:/workspace
+      - claude-login:/home/pwuser/.claude
+      - codex-login:/home/pwuser/.codex
+
+  egress:
+    image: node:22-alpine
+    command: node /egress/proxy.mjs
+    init: true
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [inside, outside]
+    volumes:
+      - ./egress:/egress:ro
+    restart: unless-stopped
+
+networks:
+  # internal: không có đường ra Internet. Lối duy nhất là đi qua egress.
+  inside:
+    internal: true
+  outside:
+
+volumes:
+  workspace:
+  claude-login:
+  codex-login:
