@@ -2,6 +2,8 @@ name: ci
 # Phản hồi nhanh cho agent. Kết quả quyết định merge là factory-gate, chạy ở repo cổng.
 on:
   pull_request:
+    # edited: sửa dòng "Issue: #số" trong mô tả PR thì cổng được gọi lại.
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   push: { branches: [main] }
 permissions: { contents: read }
 concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
