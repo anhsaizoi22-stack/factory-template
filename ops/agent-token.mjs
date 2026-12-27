@@ -9,12 +9,7 @@ export function appJwt(appId, pem, now = Math.floor(Date.now() / 1000)) {
   return `${body}.${createSign("RSA-SHA256").update(body).sign(pem, "base64url")}`;
 }
 
-if (process.argv[1] === import.meta.filename) {
-  const [appId, pemPath, repo] = process.argv.slice(2);
-  if (!appId || !pemPath || !repo?.includes("/")) {
-    console.error("Dùng: node ops/agent-token.mjs <App ID> <đường dẫn .pem> <chủ/repo>");
-    process.exit(2);
-  }
+export async function agentToken(appId, pemPath, repo) {
   const jwt = appJwt(appId, readFileSync(pemPath, "utf8"));
   const call = async (path, init = {}) => {
     const res = await fetch(`https://api.github.com${path}`, {
@@ -28,5 +23,14 @@ if (process.argv[1] === import.meta.filename) {
     method: "POST",
     body: JSON.stringify({ repositories: [repo.split("/")[1]], permissions: { contents: "write", pull_requests: "write", issues: "write" } }),
   });
-  process.stdout.write(token);
+  return token;
+}
+
+if (process.argv[1] === import.meta.filename) {
+  const [appId, pemPath, repo] = process.argv.slice(2);
+  if (!appId || !pemPath || !repo?.includes("/")) {
+    console.error("Dùng: node ops/agent-token.mjs <App ID> <đường dẫn .pem> <chủ/repo>");
+    process.exit(2);
+  }
+  process.stdout.write(await agentToken(appId, pemPath, repo));
 }
