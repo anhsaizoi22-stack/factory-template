@@ -18,7 +18,8 @@ jobs:
     timeout-minutes: 3
     environment: gate
     steps:
-      - run: gh workflow run gate.yml --repo "$GATE_REPO" --field "pr=$PR"
+      # Gọi API thẳng: "gh workflow run" đòi thêm quyền đọc mã của repo cổng, token này không có và không nên có.
+      - run: gh api -X POST "repos/$GATE_REPO/actions/workflows/gate.yml/dispatches" -f ref=main -f "inputs[pr]=$PR"
         env:
           GH_TOKEN: ${{ secrets.GATE_DISPATCH_TOKEN }}
           GATE_REPO: ${{ vars.GATE_REPO }}
