@@ -59,7 +59,7 @@ Cả 8 đòn phải ra `CHẶN`. Thử thêm bằng tay: cho agent tự gắn nh
 Cần Docker trong WSL2. Nên dùng chế độ rootless.
 
 ```bash
-ops/box up      # lần đầu mất vài phút
+ops/box up      # lần đầu tải vài GB; lỗi mạng thì chạy lại, phần đã tải được giữ
 ops/box check   # mọi dòng phải ra ĐÚNG
 ops/box shell   # đặt GH_TOKEN của agent trước khi gọi
 ```
