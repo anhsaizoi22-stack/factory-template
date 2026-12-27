@@ -12,7 +12,7 @@ Settings của tài khoản → Developer settings → GitHub Apps → New GitHu
 
 - Tên: tùy bạn, ví dụ `xuong-agent-CHU`. Homepage URL: link repo. Bỏ chọn Webhook → Active.
 - Repository permissions: **Contents**, **Issues**, **Pull requests** đều Read and write. Không cấp gì thêm, nhất là Workflows, Actions, Checks và Administration.
-- Tạo xong: ghi lại App ID, bấm Generate a private key, rồi Install App → Only select repositories → `factory-template`.
+- Tạo xong: ghi lại App ID, vào Credentials bấm Generate a private key, rồi Install App → Only select repositories → `factory-template`.
 
 ## 3. Tạo App cho cổng
 
@@ -34,7 +34,7 @@ Trong `factory-gate` → Settings → Secrets and variables → Actions:
 | Variable | `TARGET_REPO` | `CHU/factory-template` |
 | Variable | `TARGET_NAME` | `factory-template` |
 
-Tạo fine-grained token (Developer settings → Personal access tokens): chỉ chọn repo `factory-gate`, quyền **Actions** Read and write. Rồi trong `factory-template`:
+Tạo fine-grained token (Developer settings → Personal access tokens): ở Repository access đổi từ All repositories sang chỉ `factory-gate`, quyền **Actions** Read and write. Ghi lại ngày hết hạn: qua ngày đó cổng ngừng được gọi. Rồi trong `factory-template`:
 
 1. Settings → Environments → New environment, tên `gate`. Deployment branches: Selected branches, thêm `main`.
 2. Trong environment đó, thêm secret `GATE_DISPATCH_TOKEN` là token vừa tạo.
