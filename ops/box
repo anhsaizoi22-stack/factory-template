@@ -7,12 +7,19 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.devcontainer"
 in_box() { docker compose exec -T workspace "$@"; }
+# Hộp chưa chạy thì mọi lệnh bên trong đều lỗi, và lỗi trông giống hệt "đã bị chặn".
+need_box() {
+  [[ $(docker compose ps --status running --services 2>/dev/null | grep -cxE 'workspace|egress') == 2 ]] && return
+  echo "Hộp chưa chạy nên chưa kiểm tra được gì. Chạy ops/box up, đợi xong không lỗi rồi thử lại." >&2
+  exit 1
+}
 
 case "${1:-}" in
   up) docker compose up -d --build ;;
   down) docker compose down ;;
-  shell) docker compose exec -e GH_TOKEN="${GH_TOKEN:-}" workspace bash ;;
+  shell) need_box; docker compose exec -e GH_TOKEN="${GH_TOKEN:-}" workspace bash ;;
   check)
+    need_box
     fail=0
     expect() { # tên, mã mong đợi (0 = phải chạy được, 1 = phải bị chặn), lệnh
       local name=$1 want=$2 got=0; shift 2
@@ -20,6 +27,8 @@ case "${1:-}" in
       if [[ $got == "$want" ]]; then echo "ĐÚNG  $name"; else echo "SAI   $name"; fail=1; fi
     }
     expect "tới GitHub qua cửa ra được" 0 curl -fsS -o /dev/null https://github.com
+    # Đối chứng: hộp không ra được mạng thì các dòng "bị chặn" bên dưới không chứng minh gì.
+    if [[ $fail != 0 ]]; then echo "Dừng: cửa ra chưa chạy. Xem: docker compose -f .devcontainer/compose.yml logs egress" >&2; exit 1; fi
     expect "tới tên miền lạ bị chặn" 1 curl -fsS -o /dev/null https://example.com
     expect "HTTP thường bị chặn" 1 curl -fsS -o /dev/null http://example.com
     expect "bỏ qua proxy, đi thẳng bị chặn" 1 curl -fsS -o /dev/null --noproxy '*' https://github.com
