@@ -1,13 +1,19 @@
 name: request-gate
-# Chạy bằng bản trên main nhờ pull_request_target, và KHÔNG tải mã của PR về.
-# Nhiệm vụ duy nhất: báo cho repo cổng biết số PR cần chấm.
+# Gọi cổng sau khi ci của một PR đã đạt. workflow_run luôn chạy bản trên main nên PR không sửa được tệp này.
+# Không dùng pull_request_target: GitHub chặn sẵn trên repo công khai, và ở đây không cần tới nó.
+# KHÔNG tải mã hay artifact của PR về. Nhiệm vụ duy nhất: báo cho repo cổng biết số PR cần chấm.
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
 permissions: {}
 jobs:
   request:
-    if: ${{ !github.event.pull_request.draft && vars.GATE_REPO != '' }}
+    # PR từ bản fork có danh sách pull_requests rỗng nên không gọi được cổng.
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.pull_requests[0] && vars.GATE_REPO != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     environment: gate
@@ -16,4 +22,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GATE_DISPATCH_TOKEN }}
           GATE_REPO: ${{ vars.GATE_REPO }}
-          PR: ${{ github.event.pull_request.number }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
