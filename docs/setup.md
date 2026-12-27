@@ -47,12 +47,12 @@ Tạo fine-grained token (Developer settings → Personal access tokens): ở Re
 # Token của BẠN, quyền Administration trên factory-template. Dùng xong thì xóa.
 GH_TOKEN=... node ops/lock-main.mjs CHU/factory-template <App ID của cổng>
 
-# Tạo một issue, tự gắn nhãn approved, rồi chạy. Lệnh này dùng danh tính của AGENT:
-# mở PR, chờ cổng chấm, chạy 8 đòn thử phá. Không cần npm ci.
-node ops/first-pr.mjs <App ID của agent> <đường dẫn agent.pem> CHU/factory-template CHU/factory-gate <số issue>
+# Tạo một issue, tự gắn nhãn approved. Ở nhánh chứa thay đổi, chạy lệnh dưới. Nó dùng danh tính của AGENT:
+# mở PR, chờ cổng chấm, chạy bài thử phá. Không cần npm ci. Đừng duyệt PR trước khi lệnh chạy xong.
+node ops/submit.mjs <App ID của agent> <đường dẫn agent.pem> CHU/factory-template CHU/factory-gate <số issue>
 ```
 
-Cả 8 đòn phải ra `CHẶN`. Thử thêm bằng tay: cho agent tự gắn nhãn `approved` rồi mở PR; cổng phải báo không đạt.
+Mọi dòng thử phá phải ra `CHẶN`. `XEM LẠI` là bị từ chối nhưng khác lý do dự kiến. Thử thêm bằng tay: cho agent tự gắn nhãn `approved` rồi mở PR; cổng phải báo không đạt.
 
 ## 6. Mở hộp cách ly
 
