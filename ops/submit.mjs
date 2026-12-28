@@ -45,7 +45,8 @@ for (const [status, path] of changed) {
     : (await api("POST", "/git/blobs", { content: git("show", `HEAD:${path}`).toString("base64"), encoding: "base64" })).sha;
   tree.push({ path, mode, type: "blob", sha });
 }
-const { tree: baseTree } = await api("GET", `/git/commits/${parent}`);
+// Cây gốc là main, không phải lần nộp trước: tệp đã trả về như main thì bản nộp cũng phải như main.
+const { tree: baseTree } = await api("GET", `/git/commits/${main.sha}`);
 const { sha: treeSha } = await api("POST", "/git/trees", { base_tree: baseTree.sha, tree });
 const commit = await api("POST", "/git/commits", { message: line("log", "-1", "--format=%B"), tree: treeSha, parents: [parent] });
 if (existing.ok) await api("PATCH", `/git/refs/heads/${name}`, { sha: commit.sha });
